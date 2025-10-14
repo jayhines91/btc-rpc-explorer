@@ -20,9 +20,9 @@ BTCEXP_COIN=VRM
 
 # RPC Configuration (adjust for your Verium node)
 BTCEXP_BITCOIND_HOST=127.0.0.1
-BTCEXP_BITCOIND_PORT=8332
-BTCEXP_BITCOIND_USER=your_rpc_username
-BTCEXP_BITCOIND_PASS=your_rpc_password
+BTCEXP_BITCOIND_PORT=36987
+BTCEXP_BITCOIND_USER=veriumexplorer
+BTCEXP_BITCOIND_PASS=-=Verium=-
 
 # Or use cookie file
 BTCEXP_BITCOIND_COOKIE=/path/to/your/verium/.cookie
