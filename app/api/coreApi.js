@@ -244,7 +244,20 @@ function getMempoolInfo() {
 }
 
 function getIndexInfo() {
-	return tryCacheThenRpcApi(miscCache, "getIndexInfo", 10 * ONE_SEC, rpcApi.getIndexInfo);
+	return tryCacheThenRpcApi(miscCache, "getIndexInfo", 10 * ONE_SEC, async function() {
+		// For Verium, getindexinfo is not supported, so we return a mock response
+		if (config.coin === "VRM") {
+			return {
+				txindex: global.txindexAvailable || false,
+				coinstatsindex: false,
+				"basic block filter index": false,
+				minRpcVersionNeeded: "0.21.0"
+			};
+		}
+		
+		// For other coins, use the standard RPC method
+		return rpcApi.getIndexInfo();
+	});
 }
 
 function getAllMempoolTxids() {
@@ -266,8 +279,72 @@ function getChainTxStats(blockCount, blockhashEnd) {
 	});
 }
 
+async function calculateVeriumNetworkHashrate(blockCount) {
+	try {
+		// Get current blockchain info to find the latest block height
+		const blockchainInfo = await getBlockchainInfo();
+		const currentHeight = blockchainInfo.blocks;
+		
+		// Calculate the starting block height for the analysis
+		const startHeight = Math.max(1, currentHeight - blockCount + 1);
+		
+		// Get block heights for the analysis period
+		const blockHeights = [];
+		for (let i = startHeight; i <= currentHeight; i++) {
+			blockHeights.push(i);
+		}
+		
+		// Get difficulty and time data for these blocks
+		const difficultyData = await getDifficultyByBlockHeights(blockHeights);
+		
+		// Calculate average block time over the period
+		let totalTimeDiff = 0;
+		let validBlocks = 0;
+		
+		for (let i = 1; i < blockHeights.length; i++) {
+			const currentBlock = difficultyData[blockHeights[i]];
+			const previousBlock = difficultyData[blockHeights[i - 1]];
+			
+			if (currentBlock && previousBlock && currentBlock.time && previousBlock.time) {
+				totalTimeDiff += (currentBlock.time - previousBlock.time);
+				validBlocks++;
+			}
+		}
+		
+		if (validBlocks === 0) {
+			throw new Error("No valid block time data available");
+		}
+		
+		const averageBlockTime = totalTimeDiff / validBlocks;
+		
+		// Get the current difficulty (from the latest block)
+		const latestBlock = difficultyData[currentHeight];
+		if (!latestBlock || !latestBlock.difficulty) {
+			throw new Error("No difficulty data available for latest block");
+		}
+		
+		const currentDifficulty = parseFloat(latestBlock.difficulty);
+		
+		// Calculate network hashrate using the formula: Hashrate = (Difficulty * 2^32) / Block Time
+		// For Verium, we use the actual average block time rather than target block time
+		const networkHashrate = (currentDifficulty * Math.pow(2, 32)) / averageBlockTime;
+		
+		return networkHashrate;
+		
+	} catch (error) {
+		debugLog("Error calculating Verium network hashrate:", error);
+		throw error;
+	}
+}
+
 function getNetworkHashrate(blockCount) {
-	return tryCacheThenRpcApi(miscCache, "getNetworkHashrate-" + blockCount, FIFTEEN_MIN, function() {
+	return tryCacheThenRpcApi(miscCache, "getNetworkHashrate-" + blockCount, FIFTEEN_MIN, async function() {
+		// For Verium, calculate hashrate using difficulty and block time since getnetworkhashps is not supported
+		if (config.coin === "VRM") {
+			return await calculateVeriumNetworkHashrate(blockCount);
+		}
+		
+		// For other coins, use the standard RPC method
 		return rpcApi.getNetworkHashrate(blockCount);
 	});
 }
@@ -425,7 +502,7 @@ async function getNextBlockEstimate() {
 
 	const subsidy = coinConfig.blockRewardFunction(blockTemplate.height, global.activeBlockchain);
 
-	const totalFees = new Decimal(blockTemplate.coinbasevalue).dividedBy(SATS_PER_BTC).minus(new Decimal(subsidy));
+	const totalFees = new Decimal(blockTemplate.coinbasevalue).dividedBy(global.SATS_PER_BTC).minus(new Decimal(subsidy));
 
 	return {
 		blockTemplate: blockTemplate,
@@ -1473,7 +1550,7 @@ function getMempoolTxSummaries(allTxids, statusId, statusFunc) {
 			const txidKeysForCachePurge = {};
 
 			const btcToSat = (btcFloat) => {
-				return parseInt(new Decimal(btcFloat).times(SATS_PER_BTC).toDP(0));
+				return parseInt(new Decimal(btcFloat).times(global.SATS_PER_BTC).toDP(0));
 			};
 
 			for (let i = 0; i < txids.length; i++) {
@@ -1781,15 +1858,15 @@ function buildMempoolSummary(statusId, ageBuckets, sizeBuckets, statusFunc) {
 				let fee = txMempoolInfo.f;
 				let size = txMempoolInfo.w / 4;
 				let weight = txMempoolInfo.w;
-				let feePerByte = new Decimal(txMempoolInfo.f).dividedBy(SATS_PER_BTC).toNumber() / weight;
-				let satoshiPerByte = feePerByte * SATS_PER_BTC;
+				let feePerByte = new Decimal(txMempoolInfo.f).dividedBy(global.SATS_PER_BTC).toNumber() / weight;
+				let satoshiPerByte = feePerByte * global.SATS_PER_BTC;
 				let age = Date.now() / 1000 - txMempoolInfo.t;
 
 				let addedToBucket = false;
 				for (let i = 0; i < satoshiPerByteBuckets.length; i++) {
 					if (satoshiPerByteBuckets[i].maxFeeRate > satoshiPerByte) {
 						satoshiPerByteBuckets[i]["count"]++;
-						satoshiPerByteBuckets[i]["totalFees"] = satoshiPerByteBuckets[i]["totalFees"].plus(new Decimal(fee).dividedBy(SATS_PER_BTC));
+						satoshiPerByteBuckets[i]["totalFees"] = satoshiPerByteBuckets[i]["totalFees"].plus(new Decimal(fee).dividedBy(global.SATS_PER_BTC));
 						satoshiPerByteBuckets[i]["totalBytes"] += size;
 						satoshiPerByteBuckets[i]["totalWeight"] += weight;
 
@@ -1801,13 +1878,13 @@ function buildMempoolSummary(statusId, ageBuckets, sizeBuckets, statusFunc) {
 
 				if (!addedToBucket) {
 					satoshiPerByteBuckets[bucketCount - 2]["count"]++;
-					satoshiPerByteBuckets[bucketCount - 2]["totalFees"] = satoshiPerByteBuckets[bucketCount - 2]["totalFees"].plus(new Decimal(fee).dividedBy(SATS_PER_BTC));
+					satoshiPerByteBuckets[bucketCount - 2]["totalFees"] = satoshiPerByteBuckets[bucketCount - 2]["totalFees"].plus(new Decimal(fee).dividedBy(global.SATS_PER_BTC));
 					satoshiPerByteBuckets[bucketCount - 2]["totalBytes"] += size;
 					satoshiPerByteBuckets[bucketCount - 2]["totalWeight"] += weight;
 				}
 
 				summary["count"]++;
-				summary["totalFees"] = summary.totalFees.plus(new Decimal(fee).dividedBy(SATS_PER_BTC));
+				summary["totalFees"] = summary.totalFees.plus(new Decimal(fee).dividedBy(global.SATS_PER_BTC));
 				summary["totalBytes"] += size;
 				summary["totalWeight"] += weight;
 

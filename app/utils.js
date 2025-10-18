@@ -355,7 +355,7 @@ function satoshisPerUnitOfLocalCurrency(localCurrency) {
 		let satCurrencyType = global.currencyTypes["sat"];
 		let localCurrencyType = global.currencyTypes[localCurrency];
 
-		// BTC/USD -> sat/USD
+		// VRM/USD -> sat/USD (or BTC/USD -> sat/USD for Bitcoin)
 		dec = dec.times(satCurrencyType.multiplier);
 
 		let exchangedAmt = parseInt(dec);

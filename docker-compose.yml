@@ -10,10 +10,14 @@ services:
     environment:
       BTCEXP_HOST: 0.0.0.0
       BTCEXP_COIN: VRM
-      BTCEXP_BITCOIND_URI: ${BTCEXP_BITCOIND_URI:-bitcoin://user:password@127.0.0.1:36988/}
-      BTCEXP_ADDRESS_API: ${BTCEXP_ADDRESS_API:-electrum}
-      BTCEXP_ELECTRUM_SERVERS: ${BTCEXP_ELECTRUM_SERVERS:-tcp://127.0.0.1:50001}
+      BTCEXP_BITCOIND_URI: ${BTCEXP_BITCOIND_URI:-verium://user:password@127.0.0.1:36988/}
+      # Disable address API and electrum servers by default
+      # BTCEXP_ADDRESS_API: ${BTCEXP_ADDRESS_API:-electrum}
+      # BTCEXP_ELECTRUM_SERVERS: ${BTCEXP_ELECTRUM_SERVERS:-tcp://127.0.0.1:50001}
       BTCEXP_SLOW_DEVICE_MODE: false
+      # Rate limiting configuration
+      BTCEXP_RATE_LIMIT_WINDOW_MAX_REQUESTS: ${BTCEXP_RATE_LIMIT_WINDOW_MAX_REQUESTS:-5000}
+      BTCEXP_RATE_LIMIT_WINDOW_MINUTES: ${BTCEXP_RATE_LIMIT_WINDOW_MINUTES:-15}
       #More information mode, including exchange rates
       #More privacy mode, no external queries
       # BTCEXP_PRIVACY_MODE: true

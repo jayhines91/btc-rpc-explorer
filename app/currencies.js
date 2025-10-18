@@ -1,10 +1,18 @@
 global.currencyTypes = {
+	"vrm": {
+		id: "vrm",
+		type:"native",
+		name:"VRM",
+		multiplier:1,
+		default:true,
+		decimalPlaces:8
+	},
 	"btc": {
 		id: "btc",
 		type:"native",
 		name:"BTC",
 		multiplier:1,
-		default:true,
+		default:false,
 		decimalPlaces:8
 	},
 	"sat": {
@@ -41,6 +49,7 @@ global.currencyTypes = {
 };
 
 global.currencySymbols = {
+	"vrm": "V",
 	"btc": "₿",
 	"usd": "$",
 	"eur": "€",

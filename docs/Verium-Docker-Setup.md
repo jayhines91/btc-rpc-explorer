@@ -24,11 +24,15 @@ Edit the `.env` file with your Verium node details:
 
 ```bash
 # Verium Node RPC Configuration
-BTCEXP_BITCOIND_URI=bitcoin://your_rpc_user:your_rpc_password@127.0.0.1:36988/
+BTCEXP_BITCOIND_URI=verium://your_rpc_user:your_rpc_password@127.0.0.1:36988/
 
-# Optional: Address API for enhanced functionality
-BTCEXP_ADDRESS_API=electrum
-BTCEXP_ELECTRUM_SERVERS=tcp://your_electrum_server:50001
+# Optional: Address API for enhanced functionality (commented out by default)
+# BTCEXP_ADDRESS_API=electrum
+# BTCEXP_ELECTRUM_SERVERS=tcp://your_electrum_server:50001
+
+# Rate Limiting Configuration (increased from default 200 to 5000)
+BTCEXP_RATE_LIMIT_WINDOW_MAX_REQUESTS=5000
+BTCEXP_RATE_LIMIT_WINDOW_MINUTES=15
 ```
 
 ### 3. Build and Run

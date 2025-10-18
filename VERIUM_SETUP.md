@@ -27,9 +27,13 @@ BTCEXP_BITCOIND_PASS=-=Verium=-
 # Or use cookie file
 BTCEXP_BITCOIND_COOKIE=/path/to/your/verium/.cookie
 
-# Optional: Address API for enhanced address lookups
-BTCEXP_ADDRESS_API=electrum
-BTCEXP_ELECTRUM_SERVERS=tcp://your-electrum-server:50001
+# Optional: Address API for enhanced address lookups (commented out by default)
+# BTCEXP_ADDRESS_API=electrum
+# BTCEXP_ELECTRUM_SERVERS=tcp://your-electrum-server:50001
+
+# Rate Limiting Configuration (increased from default 200 to 5000)
+BTCEXP_RATE_LIMIT_WINDOW_MAX_REQUESTS=5000
+BTCEXP_RATE_LIMIT_WINDOW_MINUTES=15
 
 # Optional: Exchange rates (currently uses Bitcoin rates as placeholder)
 BTCEXP_NO_RATES=false
