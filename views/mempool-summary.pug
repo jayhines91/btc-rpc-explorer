@@ -678,7 +678,7 @@ block endOfBody
 
 		function estimateTransactionMempoolDepth(txid) {
 			var avgTransactionsPerBlock = 3000;
-			var satsPerBitcoin = 100000000; // TODO: magic number - replace with coinConfig.baseCurrencyUnit.multiplier
+			var satsPerVerium = 100000000; // TODO: magic number - replace with coinConfig.baseCurrencyUnit.multiplier
 			
 			$.ajax({
 				url: `./internal-api/mempool-tx-summaries/${txid}`
@@ -687,7 +687,7 @@ block endOfBody
 				if (resultList && resultList.length > 0) {
 					var result = resultList[0];
 
-					var feeRate = new Decimal(result.f).dividedBy(result.sz); // TODO: magic number, sat/BTC
+					var feeRate = new Decimal(result.f).dividedBy(result.sz); // TODO: magic number, sat/VRM
 
 					estimateMempoolDepth(feeRate);
 

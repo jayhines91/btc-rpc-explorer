@@ -297,3 +297,21 @@ block content
 									pre
 										code.json #{JSON.stringify(result.blockstats, null, 4)}
 
+	else
+		+pageTitle("Block Not Found", "", true)
+		
+		+contentSection("Error")
+			div.alert.alert-danger(role="alert")
+				h6.mb-2 Block Not Found
+				p.mb-0 The requested block could not be found or loaded. This could be due to:
+				ul.mt-2
+					li The block hash is invalid
+					li The block does not exist on this network
+					li There was an error connecting to the blockchain node
+					li The block data is not available (possibly due to pruning)
+				
+				if (blockHash)
+					p.mt-3.mb-0
+						strong Block Hash: 
+						code #{blockHash}
+
