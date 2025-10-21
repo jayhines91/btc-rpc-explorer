@@ -106,7 +106,7 @@ module.exports = {
 	minTxWeight: 166 * 4,
 	difficultyAdjustmentBlockCount: 2880, // 2 days at 5 minute intervals (Verium uses 2-day timespan)
 	maxSupplyByNetwork: {
-		"main": new Decimal(21000000), // Verium has same supply as Bitcoin
+		"main": new Decimal(21000000), // Verium total supply
 		"test": new Decimal(21000000),
 		"regtest": new Decimal(21000000),
 		"signet": new Decimal(21000000)
@@ -411,7 +411,7 @@ module.exports = {
 	exchangeRateData:{
 		jsonUrl:"https://api.coindesk.com/v1/bpi/currentprice.json",
 		responseBodySelectorFunction:function(responseBody) {
-			// For now, use Bitcoin exchange rates as placeholder
+			// For now, use Bitcoin exchange rates as placeholder for Verium
 			// In production, you'd want to use Verium-specific exchange rate APIs
 			var exchangedCurrencies = ["USD", "GBP", "EUR"];
 
@@ -453,15 +453,6 @@ module.exports = {
 		
 		// For other blocks, Verium uses exponential reward based on block time
 		// This is a placeholder - actual implementation would need block time data
-		// For now, use a reasonable base reward that scales with block height
-		if (blockHeight < 210000) {
-			return new Decimal8(50); // Initial reward period
-		} else if (blockHeight < 420000) {
-			return new Decimal8(25); // First halving
-		} else if (blockHeight < 630000) {
-			return new Decimal8(12.5); // Second halving
-		} else {
-			return new Decimal8(6.25); // Third halving and beyond
-		}
+		return new Decimal8(0.25); // Base reward, actual calculation is more complex
 	}
 };

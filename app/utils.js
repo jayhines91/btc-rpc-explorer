@@ -268,7 +268,7 @@ function formatCurrencyAmountWithForcedDecimalPlaces(amount, formatType, forcedD
 			// dynamic, based on the value - if any of the 4 least-significant digits
 			// are non-zero (i.e. sat-value is NOT evenly divisible by 10,000), then
 			// no stripping is performed, otherwise it is performed, to preserve some
-			// of the UX benefit of larger, "even" amounts (e.g. 0.1BTC).
+			// of the UX benefit of larger, "even" amounts (e.g. 0.1VRM).
 			let trailingZeroesStrippedStr = baseStr.replace(/0+$/, "");
 			if (baseStr.length - trailingZeroesStrippedStr.length >= 4) {
 				baseStr = trailingZeroesStrippedStr
@@ -348,14 +348,14 @@ function satoshisPerUnitOfLocalCurrency(localCurrency) {
 		let one = new Decimal(1);
 		dec = dec.times(global.exchangeRates[exchangeType]);
 		
-		// USD/BTC -> BTC/USD
+		// USD/VRM -> VRM/USD
 		dec = one.dividedBy(dec);
 
 		let unitName = coins[config.coin].baseCurrencyUnit.name;
 		let satCurrencyType = global.currencyTypes["sat"];
 		let localCurrencyType = global.currencyTypes[localCurrency];
 
-		// BTC/USD -> sat/USD
+		// VRM/USD -> sat/USD
 		dec = dec.times(satCurrencyType.multiplier);
 
 		let exchangedAmt = parseInt(dec);
@@ -1316,7 +1316,7 @@ const xpubPrefixes = new Map([
 ]);
 
 const bip32TestnetNetwork = {
-	messagePrefix: '\x18Bitcoin Signed Message:\n',
+	messagePrefix: '\x18Verium Signed Message:\n',
 	bech32: 'tb',
 	bip32: {
 		public: 0x043587cf,
